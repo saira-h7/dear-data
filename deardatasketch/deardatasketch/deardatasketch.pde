@@ -25,15 +25,18 @@ class Constellation{
   locations = new PVector[charmsNo];
   recognisedCharms = new boolean[charmsNo];
   
-  //form randomly positioned stars
+  //form stars
+  float starDistance = TWO_PI / charmsNo;
   for(int i = 0; i < charmsNo; i++)  {
-    float angle = random(TWO_PI);
-    float dist = random(16,40);
+    float angle = i * starDistance + random(-0.3, 0.3);
+    float dist = random(15, 35);
+    
+    //reference: https://processing.org/examples/sine.html
     locations[i] = new PVector(centerX + cos(angle) * dist, centerY + sin(angle)*dist);
     
     //recognised stars
     recognisedCharms[i] = (i < recognised);
-}
+  }
 }
 
 //drawing the constellation
@@ -48,17 +51,19 @@ void display()  {
   for (int i = 0; i < locations.length; i++)  {
     if(recognisedCharms[i]) {
    //shining star(recognised)
-   fill(255,255,150);
    noStroke();
-   ellipse(locations[i].x, locations[i].y,10,10);
-   fill(255);
-   ellipse(locations[i].x, locations[i].y,5,5);
+   fill(255,255,180, 40);
+   ellipse(locations[i].x, locations[i].y,14,14);
+   fill(255, 255, 150, 100);
+   ellipse(locations[i].x, locations[i].y,9,9);
+   fill(255,255,120);
+   ellipse(locations[i].x, locations[i].y,4,4);
     }
     else  {
      //not shining star(not recognised)
      fill(150,150,150);
      noStroke();
-     ellipse(locations[i].x, locations[i].y,5,5);
+     ellipse(locations[i].x, locations[i].y,7,7);
 
     }
   }
@@ -66,39 +71,43 @@ void display()  {
 
 boolean hovered()  {
  return dist(mouseX, mouseY, centerX, centerY) < 45;
-
-}
-
-void otherData()  {
- if (!hovered()) return;
+ }
  
- //small tab to show other data when mouse hovers over constellation
- fill(20,20,40,230);
- stroke(200);
- rectMode(CENTER);
- rect(centerX, centerY - 65, 200, 65, 6);
+ void otherData()  {
+   if (!hovered()) return;
+   
+   
+   
+   //small tab to show other data when mouse hovers over constellation
+   fill(20,20,40,230);
+   stroke(200);
+   rectMode(CENTER);
+   rect(centerX, centerY - 50, 180, 50, 6);
+   
+   fill(255);
+   textSize(10);
+   textAlign(CENTER, CENTER);
+   text("rating: " + rating, centerX, centerY - 63);
+   text("location: " + where, centerX, centerY - 50);
+   text("charms: " + join(charmNames, ", "), centerX, centerY - 37);
+ }
  
- fill(255);
- textSize(11);
- text("rating: " + rating, centerX, centerY - 85);
- text("location: " + where, centerX, centerY - 70);
- text("charms: " + join(charmNames, ", "), centerX, centerY - 55);
-
 }
 
 ArrayList<Constellation> Constellations;
 
 void setup()  {
-  size(800,600);
+  size(1200,800);
   Constellations = new ArrayList<Constellation>();
   
   //load cvs file
+  // references: https://processing.org/examples/loadsavetable.html
   Table table = loadTable("charms data.csv");
   int totalRows = table.getRowCount();
   
   //spacing
-  int column = 10;
-  float spacingX = width / 11.0;
+  int column = 8;
+  float spacingX = width / 9.0;
   float spacingY = height / (float)((totalRows / column) + 2);
   
   for(int i = 1; i < totalRows; i++)  {
@@ -115,13 +124,13 @@ void setup()  {
       charmNames[j] = trim(charmNames[j]);
     }
     
-    int column1 = i -1 % column;
-    int rowNo = i-1 / column;
+    int column1 = (i-1) % column;
+    int rowNo = (i-1) / column;
     float x = spacingX * (column1 + 1);
-    float y = spacingY * (rowNo + 1);
+    float y = max(80, spacingY * (rowNo + 2));
     
     Constellations.add(new Constellation(charmsNo, recognised, rating, charmNames, where, x, y));
-}
+  }
   
 }
 
