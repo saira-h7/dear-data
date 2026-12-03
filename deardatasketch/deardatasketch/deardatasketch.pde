@@ -1,4 +1,4 @@
-//creating a class for one constellation
+//creating a class for the constellations
 class Constellation{
  int charmsNo;
  int recognised;
@@ -12,7 +12,7 @@ class Constellation{
  
  
 
-//drawing the constellation
+//constructor method
  Constellation(int charmsNo, int recognised, float rating, String[] charmNames, String where, float x, float y)  {
   this.charmsNo = charmsNo;
   this.recognised = recognised;
@@ -25,14 +25,15 @@ class Constellation{
   locations = new PVector[charmsNo];
   recognisedCharms = new boolean[charmsNo];
   
-  //form stars
-  float starDistance = TWO_PI / charmsNo;
+  //starts position
   for(int i = 0; i < charmsNo; i++)  {
-    float angle = i * starDistance + random(-0.3, 0.3);
-    float dist = random(15, 35);
     
-    //reference: https://processing.org/examples/sine.html
-    locations[i] = new PVector(centerX + cos(angle) * dist, centerY + sin(angle)*dist);
+    
+    float angle = i * 8;
+    float distance = random(10, 30);
+    
+    //reference(for line 35): https://processing.org/examples/sine.html
+    locations[i] = new PVector(centerX + cos(angle) * distance, centerY + sin(angle)*distance);
     
     //recognised stars
     recognisedCharms[i] = (i < recognised);
@@ -47,15 +48,27 @@ void display()  {
     line(locations[i].x, locations[i].y, locations[i+1].x, locations[i+1].y);
   }
   
+  boolean isHovered = hovered();
+  
   //drawing stars
   for (int i = 0; i < locations.length; i++)  {
     if(recognisedCharms[i]) {
    //shining star(recognised)
    noStroke();
+   
+   //sparkling based on rating (when hovered)
+   float sparkle = 0;
+   if (isHovered && rating > 0)  {
+    float speed = rating * 0.2; 
+    // refernces( for line 64): https://forum.processing.org/beta/num_1274780814.html
+    // https://stackoverflow.com/questions/54382624/sine-function-to-vary-object-heights-in-p5-js
+    sparkle = sin(frameCount * speed + i)*(rating *4);
+   }
+   
    fill(255,255,180, 40);
-   ellipse(locations[i].x, locations[i].y,14,14);
+   ellipse(locations[i].x, locations[i].y,14+ sparkle,14+ sparkle);
    fill(255, 255, 150, 100);
-   ellipse(locations[i].x, locations[i].y,9,9);
+   ellipse(locations[i].x, locations[i].y,9+sparkle * 0.6 ,9 + sparkle * 0.6);
    fill(255,255,120);
    ellipse(locations[i].x, locations[i].y,4,4);
     }
@@ -80,14 +93,12 @@ boolean hovered()  {
    
    //small tab to show other data when mouse hovers over constellation
    fill(20,20,40,230);
-   stroke(200);
    rectMode(CENTER);
-   rect(centerX, centerY - 50, 180, 50, 6);
+   rect(centerX, centerY - 43, 180, 30, 6);
    
    fill(255);
-   textSize(10);
+   textSize(11);
    textAlign(CENTER, CENTER);
-   text("rating: " + rating, centerX, centerY - 63);
    text("location: " + where, centerX, centerY - 50);
    text("charms: " + join(charmNames, ", "), centerX, centerY - 37);
  }
@@ -105,10 +116,6 @@ void setup()  {
   Table table = loadTable("charms data.csv");
   int totalRows = table.getRowCount();
   
-  //spacing
-  int column = 8;
-  float spacingX = width / 9.0;
-  float spacingY = height / (float)((totalRows / column) + 2);
   
   for(int i = 1; i < totalRows; i++)  {
     TableRow row = table.getRow(i);
@@ -120,14 +127,30 @@ void setup()  {
     String[] charmNames = split(charmsText, ",");
     String where = row.getString(4);
     
+    
+    
     for(int j = 0; j < charmNames.length; j++)  {
       charmNames[j] = trim(charmNames[j]);
     }
     
-    int column1 = (i-1) % column;
-    int rowNo = (i-1) / column;
-    float x = spacingX * (column1 + 1);
-    float y = max(80, spacingY * (rowNo + 2));
+    float x = 0;
+    float y = 0;
+    boolean overlap = true;
+
+    //prevent overlap
+    while (overlap )  {
+      x = random(100, width - 100);
+      y = random(100, height - 100);
+      overlap = false;
+      
+      for (Constellation constellation : Constellations)  {
+       if(dist(x, y, constellation.centerX, constellation.centerY) < 60)  {
+         overlap = true;
+         break;
+       }
+      }
+    }
+    
     
     Constellations.add(new Constellation(charmsNo, recognised, rating, charmNames, where, x, y));
   }
@@ -136,11 +159,11 @@ void setup()  {
 
 void draw()  {
   background(10,10,25);
-  for (Constellation c : Constellations)  {
-    c.display();
+  for (Constellation constellation : Constellations)  {
+    constellation.display();
   }
   
-  for (Constellation c : Constellations)  {
-    c.otherData();
+  for (Constellation constellation : Constellations)  {
+    constellation.otherData();
   }
 }
