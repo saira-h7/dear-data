@@ -5,7 +5,6 @@ class Constellation{
  float rating;
  String[] charmNames;
  String where;
- 
  PVector[] locations;
  boolean[] recognisedCharms;
  float centerX , centerY;
@@ -13,14 +12,14 @@ class Constellation{
  
 
 //constructor method
- Constellation(int charmsNo, int recognised, float rating, String[] charmNames, String where, float x, float y)  {
-  this.charmsNo = charmsNo;
-  this.recognised = recognised;
-  this.rating = rating;
-  this.charmNames = charmNames;
-  this.where = where;
-  this.centerX = x;
-  this.centerY = y;
+ Constellation(int charmsNum, int recognisedCharm, float ratings, String[] charmName, String whereFound, float x, float y)  {
+  charmsNo = charmsNum;
+  recognised = recognisedCharm;
+  rating = ratings;
+  charmNames = charmName;
+  where = whereFound;
+  centerX = x;
+  centerY = y;
   
   locations = new PVector[charmsNo];
   recognisedCharms = new boolean[charmsNo];
@@ -66,9 +65,9 @@ void display()  {
    }
    
    fill(255,255,180, 40);
-   ellipse(locations[i].x, locations[i].y,14+ sparkle,14+ sparkle);
+   ellipse(locations[i].x, locations[i].y,14 + sparkle,14+ sparkle);
    fill(255, 255, 150, 100);
-   ellipse(locations[i].x, locations[i].y,9+sparkle * 0.6 ,9 + sparkle * 0.6);
+   ellipse(locations[i].x, locations[i].y,9+sparkle,9 + sparkle);
    fill(255,255,120);
    ellipse(locations[i].x, locations[i].y,4,4);
     }
@@ -82,6 +81,7 @@ void display()  {
   }
 }
 
+//determines hover space
 boolean hovered()  {
  return dist(mouseX, mouseY, centerX, centerY) < 45;
  }
@@ -109,6 +109,8 @@ ArrayList<Constellation> Constellations;
 
 void setup()  {
   size(1200,800);
+  
+  //creates and initialises list
   Constellations = new ArrayList<Constellation>();
   
   //load cvs file
@@ -130,7 +132,7 @@ void setup()  {
     
     
     for(int j = 0; j < charmNames.length; j++)  {
-      charmNames[j] = trim(charmNames[j]);
+
     }
     
     float x = 0;
@@ -139,8 +141,8 @@ void setup()  {
 
     //prevent overlap
     while (overlap )  {
-      x = random(100, width - 100);
-      y = random(100, height - 100);
+      x = random(70, width - 70);
+      y = random(80, height - 80);
       overlap = false;
       
       for (Constellation constellation : Constellations)  {
@@ -158,9 +160,10 @@ void setup()  {
 }
 
 void draw()  {
-  background(10,10,25);
+  background(22,28,43);
   for (Constellation constellation : Constellations)  {
     constellation.display();
+    
   }
   
   for (Constellation constellation : Constellations)  {
